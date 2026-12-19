@@ -1,0 +1,153 @@
+#include <iostream>
+#include <chrono>
+
+using namespace std;
+using namespace chrono;
+
+//1
+void bubbleSort(int* arr, int n) {
+    for (int i = 0; i < n - 1; ++i) {
+        for (int j = 0; j < n - i - 1; ++j) {
+            if (arr[j] > arr[j + 1]) {
+                swap(arr[j], arr[j + 1]);
+            }
+        }
+    }
+}
+//2
+void insertionSort(int* arr, int n) {
+    for (int i = 1; i < n; ++i) {
+        int key = arr[i];
+        int j = i - 1;
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            --j;
+        }
+        arr[j + 1] = key;
+    }
+}
+//3
+void combSort(int* arr, int n) {
+    const double shrink = 1.247;  // Оптимальный коэффициент уменьшения
+    int gap = n;
+    bool swapped = true;
+
+    while (gap > 1 || swapped) {
+        gap = static_cast<int>(gap / shrink);
+        if (gap < 1) gap = 1;
+        
+        swapped = false;
+        for (int i = 0; i + gap < n; ++i) {
+            if (arr[i] > arr[i + gap]) {
+                swap(arr[i], arr[i + gap]);
+                swapped = true;
+            }
+        }
+    }
+}
+//4
+void gnomeSort(int* arr, int n) {
+    int i = 0;
+    while (i < n) {
+        if (i == 0 || arr[i - 1] <= arr[i]) {
+            ++i;  // Движение вперед
+        } else {
+            swap(arr[i], arr[i - 1]);
+            --i;  // Движение назад
+        }
+    }
+}
+
+void quickSort(int* arr, int begin, int end) {
+    if (begin >= end) return;
+    
+    int left = begin;
+    int right = end;
+    int mid = arr[(left + right) / 2];
+    
+    while (left <= right) {
+        while (arr[left] < mid) left++;
+        while (arr[right] > mid) right--;
+        
+        if (left <= right) {
+            std::swap(arr[left], arr[right]);
+            left++;
+            right--;
+        }
+    }
+    
+    if (begin < right) quickSort(arr, begin, right);
+    if (left < end) quickSort(arr, left, end);
+}
+
+void quickSortWrapper(int* arr, int n) {
+    quickSort(arr, 0, n - 1);
+}
+
+int binarySearch(int arr[], int value, int start, int end) {
+     if (end >= start) {
+        int mid = start + (end - start) / 2;
+        if (arr[mid] == value) {
+            return mid;
+        }
+        if (arr[mid] > value) {
+            return binarySearch(arr, value, start, mid - 1);
+        }
+        return binarySearch(arr, value, mid + 1, end);
+    }
+return -1;
+}
+
+int main(){
+    time_point<steady_clock, duration<__int64, ratio<1, 1000000000>>> start, end;
+    nanoseconds result;
+
+    /*start = steady_clock::now();
+    cout << end;
+    end = steady_clock::now();
+    result = duration_cast<nanoseconds>(end - start);
+    cout << result.count();*/
+
+    /*auto start1 = steady_clock::now();
+    cout << endl;
+    auto end1 = steady_clock::now();
+    auto result1 = duration_cast<nanoseconds>(end1 - start1);
+    cout << result1.count();*/
+
+    srand(time(NULL));
+
+    const int n = 100;
+    int arr[n];
+    for (int i = 0; i < n; i++){
+        arr[i] = rand() % 100;
+    }
+
+    auto start1 = steady_clock::now();
+    int arrMax = - n - 1, arrMin = n + 1;
+    for (int i = 0; i < n; i++){
+        if (arr[i] < arrMin){
+            arrMin = arr[i];
+        }
+        if (arr[i] > arrMax){
+            arrMax = arr[i];
+        }
+    }
+    cout << '/n' << arrMin << ' ' << arrMax << '/n' << endl;
+    auto end1 = steady_clock::now();
+    auto result1 = duration_cast<nanoseconds>(end1 - start1);
+    cout << result1.count();
+
+    bubbleSort(arr, n);
+    insertionSort(arr, n);
+    combSort(arr, n);
+    gnomeSort(arr, n);
+    quickSortWrapper(arr, n);
+
+    auto start1 = steady_clock::now();
+    int arrMax = - n - 1, arrMin = n + 1;
+    cout << '/n' << arr[0] << ' ' << arr[n-1] << '/n' << endl;
+    auto end1 = steady_clock::now();
+    auto result1 = duration_cast<nanoseconds>(end1 - start1);
+    cout << result1.count();
+    return 0;
+} 
